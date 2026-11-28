@@ -141,7 +141,8 @@ ruby { ruby-position: over; }
 .word-form .glyph { display: inline-grid; grid-template-rows: var(--reading-track) var(--base-track); justify-items: center; align-items: center; }
 .word-form .glyph-base { grid-area: 2 / 1; line-height: var(--base-track); white-space: nowrap; }
 .word-form rt { display: block; grid-area: 1 / 1; line-height: var(--reading-track); white-space: nowrap; }
-.jp-part .word-form { border-bottom-color: var(--role-line, var(--sage-11)); }
+.jp-part .word-form { border-bottom: 0; padding-bottom: 3px; }
+.jp-part:has(.word-role) .word-form { padding-bottom: 1px; border-bottom: 2px solid var(--role-line); }
 button.jp-part:hover, button.jp-part:focus-visible { background: var(--role-tint, var(--sage-3)); }
 .word-role, .term-count, .term-meta { color: var(--sand-11); font: var(--caption)/1.6 var(--sans); }
 .word-role { padding-top: 3px; }
@@ -149,41 +150,15 @@ button.jp-part:hover, button.jp-part:focus-visible { background: var(--role-tint
   color: var(--role-ink, var(--sand-12));
   background: var(--role-tint, var(--sand-3));
 }
-.jp-part .word-role { margin-top: 3px; padding: 1px 3px; border-radius: 3px; }
+.jp-part .word-role { margin-top: 3px; padding: 1px 2px; background: none; }
 .role-chip { display: inline-block; padding: 1px 6px; border-radius: 4px; }
 .term-filters .btn { border-color: var(--role-ink); }
 .term-filters .btn:hover { text-decoration: underline; }
-/* Each contextual role uses its own Radix light scale. */
-[data-role="话题"] { --role-line: #12a594; --role-ink: #0d3d38; --role-tint: #e0f8f3; }
-[data-role="主语"] { --role-line: #3e63dd; --role-ink: #3a5bc7; --role-tint: #edf2fe; }
-[data-role="宾语"] { --role-line: #0090ff; --role-ink: #113264; --role-tint: #e6f4fe; }
-[data-role="谓语"] { --role-line: #e54d2e; --role-ink: #5c271f; --role-tint: #feebe7; }
-[data-role="助词"] { --role-line: #ffc53d; --role-ink: #4f3422; --role-tint: #fff7c2; }
-[data-role="名词化"] { --role-line: #6e56cf; --role-ink: #6550b9; --role-tint: #f4f0fe; }
-[data-role="格助词"] { --role-line: #f76b15; --role-ink: #582d1d; --role-tint: #ffefd6; }
-[data-role="礼貌表达"] { --role-line: #ab4aba; --role-ink: #953ea3; --role-tint: #fbebfb; }
-[data-role="定语"] { --role-line: #30a46c; --role-ink: #193b2d; --role-tint: #e6f6eb; }
-[data-role="修饰语"] { --role-line: #46a758; --role-ink: #2a7e3b; --role-tint: #e9f6e9; }
-[data-role="疑问词"] { --role-line: #8e4ec6; --role-ink: #8145b5; --role-tint: #f7edfe; }
-[data-role="名词"] { --role-line: #8b8d98; --role-ink: #60646c; --role-tint: #f0f0f3; }
-[data-role="应答"] { --role-line: #ad7f58; --role-ink: #815e46; --role-tint: #f6eee7; }
-[data-role="接续"] { --role-line: #898e87; --role-ink: #60655f; --role-tint: #eff1ef; }
-[data-role="书写位置"] { --role-line: #86ead4; --role-ink: #027864; --role-tint: #ddf9f2; }
-[data-role="引用内容"] { --role-line: #e93d82; --role-ink: #cb1d63; --role-tint: #ffe9f0; }
-[data-role="引用助词"] { --role-line: #d6409f; --role-ink: #c2298a; --role-tint: #fee9f5; }
-[data-role="地点"] { --role-line: #29a383; --role-ink: #1d3b31; --role-tint: #e6f7ed; }
-[data-role="喜好对象"] { --role-line: #e54666; --role-ink: #ca244d; --role-tint: #feeaed; }
-[data-role="时间状语"] { --role-line: #978365; --role-ink: #71624b; --role-tint: #f2f0e7; }
-[data-role="交通方式"] { --role-line: #00a2c7; --role-ink: #0d3c48; --role-tint: #def7f9; }
-[data-role="目的地"] { --role-line: #7ce2fe; --role-ink: #00749e; --role-tint: #e1f6fd; }
-[data-role="接续助词"] { --role-line: #a18072; --role-ink: #7d5e54; --role-tint: #f6edea; }
-[data-role="付款方式"] { --role-line: #8d8d8d; --role-ink: #646464; --role-tint: #f0f0f0; }
-[data-role="经过点"] { --role-line: #8d8d86; --role-ink: #63635e; --role-tint: #f1f0ef; }
-[data-role="补助动词"] { --role-line: #e5484d; --role-ink: #ce2c31; --role-tint: #feebec; }
-[data-role="敬称"] { --role-line: #8e8c99; --role-ink: #65636d; --role-tint: #f2eff3; }
-[data-role="手段"] { --role-line: #868e8b; --role-ink: #5f6563; --role-tint: #eef1f0; }
-[data-role="联系对象"] { --role-line: #5b5bd6; --role-ink: #5753c6; --role-tint: #f0f1fe; }
-[data-role="能力对象"] { --role-line: #bdee63; --role-ink: #37401c; --role-tint: #eef6d6; }
+/* Reserve accent colors for the four core sentence roles. */
+[data-role="话题"] { --role-line: #9b9ef0; --role-ink: #5753c6; --role-tint: #f0f1fe; }
+[data-role="主语"] { --role-line: #65ba74; --role-ink: #2a7e3b; --role-tint: #e9f6e9; }
+[data-role="宾语"] { --role-line: #b9a88d; --role-ink: #71624b; --role-tint: #f2f0e7; }
+[data-role="谓语"] { --role-line: #e592a3; --role-ink: #ca244d; --role-tint: #feeaed; }
 .jp-punct { padding-top: var(--reading-track); font: var(--base-size)/var(--base-track) var(--serif); }
 @media (max-width: 520px) {
   .sentence-parts { --base-size: var(--body); --base-track: 1.65rem; }

@@ -44,6 +44,7 @@ for (const row of segmentedExamples) {
   examplesByText.set(text, parts);
 }
 const lexicon = Array.from(dictionaryEntries.values());
+const mainRoles = new Set(['话题', '主语', '宾语', '谓语']);
 // Give every piece of a word the same reading and base-text tracks.
 function alignedWord(ruby) {
   return ruby.split(/(<ruby>.*?<\/ruby>)/gu).filter(Boolean).map(piece => {
@@ -59,7 +60,8 @@ function sentenceView(text, interactive = true) {
   const words = parts.map(part => {
     if (!part.entry) return '<span class="jp-punct" aria-hidden="true">'+part.surface+'</span>';
     const e = part.entry;
-    const body = '<span class="word-form" lang="ja">'+alignedWord(part.ruby)+'</span><span class="word-role" lang="zh-CN">'+e.role+'</span>';
+    const label = mainRoles.has(e.role) ? '<span class="word-role" lang="zh-CN">'+e.role+'</span>' : '';
+    const body = '<span class="word-form" lang="ja">'+alignedWord(part.ruby)+'</span>'+label;
     return interactive
       ? '<button type="button" class="jp-part" data-role="'+e.role+'" data-term="'+e.id+'" aria-haspopup="dialog">'+body+'</button>'
       : '<span class="jp-part" data-role="'+e.role+'">'+body+'</span>';
@@ -104,7 +106,7 @@ function dictionaryResults() {
 function dictionary() {
   return title('成分词典')+'<label class="dictionary-label" for="term-search">搜索词条或成分</label>'+
     '<input type="search" id="term-search" placeholder="日文、平假名、中文释义或成分" autocomplete="off">'+
-    '<div class="term-filters">'+['话题','主语','宾语','谓语','助词'].map(role=>
+    '<div class="term-filters">'+Array.from(mainRoles, role=>
       '<button class="btn" type="button" data-role="'+role+'" data-filter="'+role+'">'+role+'</button>').join('')+
     '</div><div id="term-results">'+dictionaryResults()+'</div>';
 }
