@@ -44,13 +44,22 @@ for (const row of segmentedExamples) {
   examplesByText.set(text, parts);
 }
 const lexicon = Array.from(dictionaryEntries.values());
+// Give every piece of a word the same reading and base-text tracks.
+function alignedWord(ruby) {
+  return ruby.split(/(<ruby>.*?<\/ruby>)/gu).filter(Boolean).map(piece => {
+    const match = piece.match(/^<ruby>(.*?)<rt>(.*?)<\/rt><\/ruby>$/u);
+    return match
+      ? '<ruby class="glyph"><span class="glyph-base">'+match[1]+'</span><rt>'+match[2]+'</rt></ruby>'
+      : '<span class="glyph"><span class="glyph-base">'+piece+'</span></span>';
+  }).join('');
+}
 function sentenceView(text, interactive = true) {
   const parts = examplesByText.get(text);
   if (!parts) return furigana(text);
   const words = parts.map(part => {
     if (!part.entry) return '<span class="jp-punct" aria-hidden="true">'+part.surface+'</span>';
     const e = part.entry;
-    const body = '<span class="word-form" lang="ja">'+part.ruby+'</span><span class="word-role" lang="zh-CN">'+e.role+'</span>';
+    const body = '<span class="word-form" lang="ja">'+alignedWord(part.ruby)+'</span><span class="word-role" lang="zh-CN">'+e.role+'</span>';
     return interactive
       ? '<button type="button" class="jp-part" data-term="'+e.id+'" aria-haspopup="dialog">'+body+'</button>'
       : '<span class="jp-part">'+body+'</span>';

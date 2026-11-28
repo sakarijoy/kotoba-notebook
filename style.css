@@ -135,14 +135,20 @@ select { appearance: none; padding-inline-end: 32px; }
 label:has(select) { position: relative; display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 8px; max-width: 100%; }
 label:has(select)::after { content: ''; position: absolute; right: 12px; bottom: 18px; width: 7px; height: 7px; border: solid var(--sand-11); border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
 ruby { ruby-position: over; }
-.sentence-parts { display: inline-flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 5px; max-width: 100%; margin: 4px 0; vertical-align: middle; }
+.sentence-parts { --base-size: var(--heading); --base-track: 2.1rem; --reading-track: 1rem; display: inline-flex; flex-wrap: wrap; align-items: flex-start; gap: 9px 6px; max-width: 100%; margin: 4px 0; vertical-align: middle; }
 .jp-part { display: inline-grid; grid-template-rows: auto auto; justify-items: stretch; max-width: 100%; padding: 0; border: 0; border-radius: 2px; background: none; color: var(--sand-12); text-align: center; }
-.sentence-parts .word-form { display: flex; align-items: flex-end; justify-content: center; min-height: 2.6rem; font: var(--heading)/1.4 var(--serif); border-bottom: 3px solid var(--sage-11); }
+.sentence-parts .word-form { display: flex; align-items: start; justify-content: center; font: var(--base-size)/1 var(--serif); border-bottom: 3px solid var(--sage-11); }
+.word-form .glyph { display: inline-grid; grid-template-rows: var(--reading-track) var(--base-track); justify-items: center; align-items: center; }
+.word-form .glyph-base { grid-area: 2 / 1; line-height: var(--base-track); white-space: nowrap; }
+.word-form rt { display: block; grid-area: 1 / 1; line-height: var(--reading-track); white-space: nowrap; }
 .jp-part:hover .word-form, .jp-part:focus-visible .word-form { border-color: var(--tomato-11); }
 button.jp-part:hover { background: var(--sage-3); }
 .word-role, .term-count, .term-meta { color: var(--sand-11); font: var(--caption)/1.6 var(--sans); }
 .word-role { padding-top: 3px; }
-.jp-punct { display: flex; align-items: flex-end; height: 2.6rem; font: var(--heading)/1.4 var(--serif); }
+.jp-punct { padding-top: var(--reading-track); font: var(--base-size)/var(--base-track) var(--serif); }
+@media (max-width: 520px) {
+  .sentence-parts { --base-size: var(--body); --base-track: 1.65rem; }
+}
 .dictionary-label { display: block; margin-bottom: 6px; font-weight: 600; }
 #term-search { width: 100%; font: var(--body)/1.5 var(--sans); color: var(--sand-12); background: var(--sand-1); border: 1px solid var(--sand-8); border-radius: var(--inner); padding: 10px 14px; }
 #term-search::placeholder { color: var(--sand-11); }
