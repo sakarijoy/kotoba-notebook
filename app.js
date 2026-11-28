@@ -1,5 +1,6 @@
 const el=id=>document.getElementById(id);
 const navItems=[['home','学习总览','<path d="M3 10 12 3l9 7v10h-6v-7H9v7H3z"/>'],['plan','学习计划','<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18"/>'],['library','学习资料','<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>'],['practice','复习练习','<path d="m4 17 1-5L16 2l5 5-11 10-6 1zM13 5l5 5M3 21h18"/>']];
+navItems.push(['dictionary','成分词典','<path d="M4 4h14a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2zM8 4v16m3-11h6m-6 4h4"/>']);
 const key='hibi-conversation-v2';
 let done=new Set();
 try{done=new Set(JSON.parse(localStorage.getItem(key)||'[]').filter(i=>Number.isInteger(i)&&i>=0&&i<totalLessons))}catch{}
@@ -20,7 +21,7 @@ function plan(){return title('九周学习计划')+course.map((u,w)=>'<details '
 const categories = [['words','高频词'],['pairs','固定搭配'],['grammar','语法'],['phrases','交流句式']];
 function exchange(session) {
   return session.dialog.map(([ja,zh],i) =>
-    '<div class="word"><small>'+ (i%2?'回应':'开口') +' · '+zh+'</small><span class="jp" lang="ja">'+furigana(ja)+'</span> '+speakButton(ja)+'</div>'
+    '<div class="word"><small>'+ (i%2?'回应':'开口') +' · '+zh+'</small><span class="jp" lang="ja">'+sentenceView(ja)+'</span> '+speakButton(ja)+'</div>'
   ).join('');
 }
 function recall(session) {
@@ -32,12 +33,12 @@ function travelAssessment() {
     const turns = scene.turns.map(([line,task,translation,reply,meaning],i) =>
       '<section class="travel-turn"><h3>第 '+(i+1)+' 轮</h3>'+
       speakButton(line).replace('>朗读<','>听对方说<')+
-      '<details><summary>查看对方的日语原句</summary><p lang="ja">'+furigana(line)+'</p></details>'+
+      '<details><summary>查看对方的日语原句</summary><p lang="ja">'+sentenceView(line)+'</p></details>'+
       '<p>'+task+'</p><details><summary>核对听到的信息和参考接话</summary><p>'+translation+'</p>'+
-      '<p class="jp" lang="ja">'+furigana(reply)+'</p>'+speakButton(reply)+'<p>'+meaning+'</p></details></section>'
+      '<p class="jp" lang="ja">'+sentenceView(reply)+'</p>'+speakButton(reply)+'<p>'+meaning+'</p></details></section>'
     ).join('');
     return '<details class="travel-check"><summary>'+scene.title+'</summary><p>'+scene.goal+'</p>'+
-      '<details><summary>核对开场说法</summary><p class="jp" lang="ja">'+furigana(scene.open)+'</p>'+speakButton(scene.open)+'</details>'+
+      '<details><summary>核对开场说法</summary><p class="jp" lang="ja">'+sentenceView(scene.open)+'</p>'+speakButton(scene.open)+'</details>'+
       turns+'<p><b>过关标准</b>　'+scene.pass+'</p></details>';
   }).join('');
   return '<h2>出发前三项自测</h2><p>先根据场景开口，再听对方的回答。每轮先自己接一句，再展开参考答案。设备没有日语语音时，可以展开日语原句练习接话。</p>'+cards;
@@ -66,21 +67,22 @@ function library() {
 }
 function questions(u) {
   const fromSessions=u.sessions.map((s,i)=>{
-    const type=i%3, choose=item=>type===0?item.words[0][2]:type===1?furigana(item.collocation[0]):furigana(item.dialog[0][0]);
+    const type=i%3, choose=item=>type===0?item.words[0][2]:type===1?furigana(item.collocation[0]):sentenceView(item.dialog[0][0], false);
     const prompt=type===0?'「'+furigana(s.words[0][0])+'」是什么意思？':type===1?'哪个搭配表示「'+s.collocation[2]+'」？':'想表达「'+s.dialog[0][1]+'」，该怎么说？';
     return [prompt,choose(s),choose(u.sessions[(i+1)%6]),choose(u.sessions[(i+2)%6]),type===0?s.words[0].join(' · '):type===1?[furigana(s.collocation[0]),...s.collocation.slice(1)].join(' · '):annotatedExamples(s.note)];
   });
   const [prompt,correct,alternativeA,alternativeB,feedback] = u.quiz;
-  return [[annotatedExamples(prompt), ...[correct,alternativeA,alternativeB].map(furigana), annotatedExamples(feedback)], ...fromSessions];
+  return [[annotatedExamples(prompt), ...[correct,alternativeA,alternativeB].map(answer=>sentenceView(answer, false)), annotatedExamples(feedback)], ...fromSessions];
 }
 function practice(){const u=course[week],w=u.words[card],q=questions(u)[question],idx=(week+question+1)%3;return title('复习练习')+'<div class="pills">'+link('lesson/'+(totalLessons-1),'出发前自测')+link('practice/cards','词汇卡片','btn '+(mode==='cards'?'primary':''))+link('practice/quiz','单元自测','btn '+(mode==='quiz'?'primary':''))+'</div><section class="study">'+weekSelect()+(mode==='cards'?'<div class="flash"><div class="meta">词汇卡片　'+(card+1)+' / '+u.words.length+'</div><h2 lang="ja">'+w[0]+'</h2>'+speakButton(w[0])+'<p>'+(flipped?w[1]+'　·　'+w[2]:'试着说出读音和中文意思')+'</p>'+btn(flipped?'收起释义':'查看读音与释义','flip')+'</div><div class="between">'+btn('上一张','prev')+btn('下一张','next')+'</div>':'<div class="section meta">单元自测　'+(question+1)+' / 7</div><h2>'+q[0]+'</h2>'+[0,1,2].map((_,i)=>{let x=(i+idx)%3;return btn(q[x+1],'ans-'+x,'btn choice '+(response===x?'sel':''))}).join('')+(response!==null?'<p role="status" class="answer">'+(response===0?'答对了。':'正确答案是「'+q[1]+'」。')+q[4]+'</p>'+btn(question===6?'从头再练':'下一题','advance'):''))+'</section>'}
-function render(){let [page,arg,step]=location.hash.slice(1).split('/');if(!['home','plan','library','practice','lesson'].includes(page))page='home';
+function render(){let [page,arg,step]=location.hash.slice(1).split('/');if(!['home','plan','library','practice','lesson','dictionary'].includes(page))page='home';
+if(page==='dictionary'){try{dictionaryQuery=decodeURIComponent(arg||'')}catch{dictionaryQuery=''}dictionaryLimit=16}
 if(page==='library'&&categories.some(([k])=>k===arg))tab=arg;
 if(page==='practice'&&['cards','quiz'].includes(arg))mode=arg;
 el('nav').innerHTML=navItems.map(([k,l,svg])=>'<a href="#'+k+'" class="'+((page==='lesson'?'plan':page)===k?'active':'')+'"><i class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">'+svg+'</svg></i>'+l+'</a>').join('');
 el('crumb').textContent='学习手帐　/　'+(navItems.find(x=>x[0]===page)?.[1]||'每日课程');
 el('date').textContent=new Intl.DateTimeFormat('zh-CN',{month:'long',day:'numeric',weekday:'long'}).format(new Date());
-const n=Number(arg);el('view').innerHTML=page==='lesson'?lesson(Number.isInteger(n)&&n>=0&&n<totalLessons?n:next()):({home,plan,library,practice}[page])();if(el('week'))el('week').value=week;
+const n=Number(arg);el('view').innerHTML=page==='lesson'?lesson(Number.isInteger(n)&&n>=0&&n<totalLessons?n:next()):({home,plan,library,practice,dictionary}[page])();if(el('week'))el('week').value=week;if(page==='dictionary')el('term-search').value=dictionaryQuery;
 if(page==='lesson'&&['0','1','2'].includes(step))el('step'+step).scrollIntoView()}
 document.addEventListener('change',e=>{if(e.target.id==='week'){week=Number(e.target.value);card=question=0;response=null;flipped=false;render()}});
 document.addEventListener('click',e=>{const say=e.target.closest('[data-say]')?.dataset.say;if(say){const synth=window.speechSynthesis,voice=synth?.getVoices().find(v=>v.lang.startsWith('ja'));if(!voice){alert('当前浏览器未提供日语语音。可在设备的语音设置中添加日语后再试。');return}const line=new SpeechSynthesisUtterance(say);line.lang='ja-JP';line.voice=voice;line.rate=.85;synth.cancel();synth.speak(line);return}const action=e.target.closest('[data-action]')?.dataset.action;if(!action)return;

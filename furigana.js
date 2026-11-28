@@ -1,5 +1,7 @@
 // Readings for the Japanese passages in this course. Match compounds before individual kanji.
 const courseReadings = {
+  "彼": "かれ",
+  "手紙": "てがみ",
   "一度": "いちど",
   "言": "い",
   "少": "すこ",
@@ -196,15 +198,16 @@ const courseReadings = {
 };
 const readingTokens = new RegExp(Object.keys(courseReadings).sort((a,b)=>b.length-a.length).join('|'), 'gu');
 
-function furigana(text) {
+function furigana(text, sentence = text, start = 0) {
   return text.replace(readingTokens, (base, offset) => {
-    const after = text.slice(offset + base.length);
+    const position = start + offset;
+    const after = sentence.slice(position + base.length);
     let kana = courseReadings[base];
     if (base === '何' && after.startsWith('です')) kana = 'なん';
     if (base === '分' && after.startsWith('か')) kana = 'わ';
     if (base === '入' && after.startsWith('れ')) kana = 'い';
-    if (base === '魚' && text.slice(0,offset).endsWith('焼き')) kana = 'ざかな';
-    if (base === '行' && after.startsWith('き') && /(?:京都駅?|～)$/.test(text.slice(0,offset))) kana = 'ゆ';
+    if (base === '魚' && sentence.slice(0,position).endsWith('焼き')) kana = 'ざかな';
+    if (base === '行' && after.startsWith('き') && /(?:京都駅?|～)$/.test(sentence.slice(0,position))) kana = 'ゆ';
     return '<ruby>' + base + '<rt>' + kana + '</rt></ruby>';
   });
 }
