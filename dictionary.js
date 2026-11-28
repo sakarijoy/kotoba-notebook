@@ -61,17 +61,20 @@ function sentenceView(text, interactive = true) {
     const e = part.entry;
     const body = '<span class="word-form" lang="ja">'+alignedWord(part.ruby)+'</span><span class="word-role" lang="zh-CN">'+e.role+'</span>';
     return interactive
-      ? '<button type="button" class="jp-part" data-term="'+e.id+'" aria-haspopup="dialog">'+body+'</button>'
-      : '<span class="jp-part">'+body+'</span>';
+      ? '<button type="button" class="jp-part" data-role="'+e.role+'" data-term="'+e.id+'" aria-haspopup="dialog">'+body+'</button>'
+      : '<span class="jp-part" data-role="'+e.role+'">'+body+'</span>';
   });
   return '<span class="sentence-parts">'+words.join('')+'</span>';
+}
+function roleChip(role) {
+  return '<span class="role-chip" data-role="'+role+'">'+role+'</span>';
 }
 function openTerm(id) {
   const entry = lexicon[id];
   if (!entry) return;
   const modal = document.getElementById('term-dialog');
   modal.innerHTML = '<div class="between"><h2 id="term-title" lang="ja">'+entry.ruby+'</h2><button type="button" class="btn" data-close-term>关闭</button></div>'+
-    '<p class="term-meta">'+entry.reading+' · '+entry.role+'</p><p>'+entry.meaning+'</p>'+
+    '<p class="term-meta">'+entry.reading+' · '+roleChip(entry.role)+'</p><p>'+entry.meaning+'</p>'+
     '<a class="back" data-close-term href="#dictionary/'+encodeURIComponent(entry.surface)+'">查看相关例句</a>';
   modal.showModal();
 }
@@ -92,7 +95,7 @@ function dictionaryResults() {
     const examples = entry.examples.map(text =>
       '<div class="word">'+sentenceView(text)+'<small>'+(exampleTranslations.get(text)||'')+'</small></div>'
     ).join('');
-    return '<section class="study"><h2 lang="ja">'+entry.ruby+'</h2><small>'+entry.reading+' · '+entry.role+'</small>'+
+    return '<section class="study"><h2 lang="ja">'+entry.ruby+'</h2><small>'+entry.reading+' · '+roleChip(entry.role)+'</small>'+
       '<p>'+entry.meaning+'</p><details><summary>相关例句（'+entry.examples.length+'）</summary>'+examples+'</details></section>';
   }).join('');
   return '<p class="term-count" role="status">'+matched.length+' 个词条</p>'+cards+
@@ -102,7 +105,7 @@ function dictionary() {
   return title('成分词典')+'<label class="dictionary-label" for="term-search">搜索词条或成分</label>'+
     '<input type="search" id="term-search" placeholder="日文、平假名、中文释义或成分" autocomplete="off">'+
     '<div class="term-filters">'+['话题','主语','宾语','谓语','助词'].map(role=>
-      '<button class="btn" type="button" data-filter="'+role+'">'+role+'</button>').join('')+
+      '<button class="btn" type="button" data-role="'+role+'" data-filter="'+role+'">'+role+'</button>').join('')+
     '</div><div id="term-results">'+dictionaryResults()+'</div>';
 }
 function updateTermSearch(value) {
